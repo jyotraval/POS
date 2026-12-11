@@ -210,26 +210,7 @@ object PrinterUtils {
             }
 
             android.util.Log.d("PrinterUtils", "Connecting to printer and printing test receipt...")
-            try {
-                try {
-                    printer.printFormattedTextAndCut(testText, linesBeforeCut.toFloat())
-                } catch (_: Throwable) {
-                    // Fallback if method not available
-                    printer.printFormattedText(testText)
-                }
-
-                // Allow Bluetooth stack and printer hardware time to flush before disconnecting
-                try {
-                    Thread.sleep(800)
-                } catch (_: InterruptedException) {
-                    // ignore
-                }
-            } finally {
-                try {
-                    printer.disconnectPrinter()
-                } catch (_: Throwable) {
-                }
-            }
+            printFormattedAndCut(printer, testText, linesBeforeCut)
             
             android.util.Log.d("PrinterUtils", "Test print completed successfully")
             return true
@@ -237,6 +218,32 @@ object PrinterUtils {
             android.util.Log.e("PrinterUtils", "Test print failed", e)
             e.printStackTrace()
             return false
+        }
+    }
+
+    /**
+     * Prints formatted receipt text, triggers a paper cut, waits for Bluetooth flush, and disconnects.
+     */
+    private fun printFormattedAndCut(printer: EscPosPrinter, text: String, linesBeforeCut: Int) {
+        try {
+            try {
+                printer.printFormattedTextAndCut(text, linesBeforeCut.toFloat())
+            } catch (_: Throwable) {
+                // Fallback if method not available
+                printer.printFormattedText(text)
+            }
+
+            // Allow Bluetooth stack and printer hardware time to flush before disconnecting
+            try {
+                Thread.sleep(800)
+            } catch (_: InterruptedException) {
+                // ignore
+            }
+        } finally {
+            try {
+                printer.disconnectPrinter()
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -413,8 +420,7 @@ object PrinterUtils {
             }
             
             android.util.Log.d("PrinterUtils", "Connecting to printer and printing receipt...")
-            printer.printFormattedText(receiptText)
-            printer.disconnectPrinter()
+            printFormattedAndCut(printer, receiptText, linesBeforeCut)
             
             android.util.Log.d("PrinterUtils", "Receipt print completed successfully")
             return true

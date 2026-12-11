@@ -49,9 +49,9 @@ fun SettingsScreen(
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     val settings by settingsDao.getSettings().collectAsState(initial = null)
     
-    val HARD_CODED_STALL_NAME = "City Samosa - Shree Foods"
+    val HARD_CODED_STALL_NAME = "City Samosa"
     val stallName = HARD_CODED_STALL_NAME
-    val HARD_CODED_ADDRESS = "A-8, Balaji Complex, Idar 383430"
+    val HARD_CODED_ADDRESS = "Sector 16"
     val address = HARD_CODED_ADDRESS
     var phone by remember { mutableStateOf(settings?.phone ?: "") }
     var pin by remember { mutableStateOf(settings?.pin ?: "1111") }
